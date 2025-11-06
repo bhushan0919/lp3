@@ -1,0 +1,41 @@
+class Item:
+    def __init__(self, weight, value):
+        self.weight = weight
+        self.value = value
+
+
+def fractional_knapsack(items, capacity):
+    # Sort items by value-to-weight ratio in descending order
+    items.sort(key=lambda item: item.value / item.weight, reverse=True)
+
+    total_value = 0.0
+    current_weight = 0
+
+    for item in items:
+        if current_weight + item.weight <= capacity:
+            # Take the whole item
+            current_weight += item.weight
+            total_value += item.value
+        else:
+            # Take the fractional part
+            remain = capacity - current_weight
+            total_value += item.value * (remain / item.weight)
+            break  # Knapsack is full
+
+    return total_value
+
+
+# Main program
+if __name__ == "__main__":
+    n = int(input("Enter number of items: "))
+
+    items = []
+    for i in range(n):
+        w = int(input(f"Enter weight of item {i+1}: "))
+        v = int(input(f"Enter value of item {i+1}: "))
+        items.append(Item(w, v))
+
+    capacity = int(input("Enter capacity of knapsack: "))
+
+    max_value = fractional_knapsack(items, capacity)
+    print(f"\nMaximum value that can be obtained = {max_value:.2f}")

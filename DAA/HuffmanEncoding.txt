@@ -1,0 +1,58 @@
+import heapq
+
+class Node:
+    def __init__(self, ch, freq, left=None, right=None):
+        self.ch = ch
+        self.freq = freq
+        self.left = left
+        self.right = right
+
+    # For priority queue comparison
+    def __lt__(self, other):
+        return self.freq < other.freq
+
+
+# Build Huffman Tree
+def build_tree(freq_map):
+    pq = []
+    for ch, freq in freq_map.items():
+        heapq.heappush(pq, Node(ch, freq))
+
+    while len(pq) > 1:
+        left = heapq.heappop(pq)
+        right = heapq.heappop(pq)
+        merged = Node('-', left.freq + right.freq, left, right)
+        heapq.heappush(pq, merged)
+
+    return pq[0]
+
+
+# Generate Huffman Codes
+def generate_codes(root, code, huffman_code):
+    if root is None:
+        return
+    if root.left is None and root.right is None:
+        huffman_code[root.ch] = code
+        return
+    generate_codes(root.left, code + "0", huffman_code)
+    generate_codes(root.right, code + "1", huffman_code)
+
+
+# Main Program
+if __name__ == "__main__":
+    freq_map = {
+        'a': 50,
+        'b': 10,
+        'c': 30,
+        'd': 5,
+        'e': 3,
+        'f': 2
+    }
+
+    root = build_tree(freq_map)
+    huffman_code = {}
+    generate_codes(root, "", huffman_code)
+
+    print("Huffman Codes:")
+    for ch, code in huffman_code.items():
+        print(f"{ch} -> {code}")

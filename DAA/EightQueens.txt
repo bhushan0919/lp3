@@ -1,0 +1,74 @@
+N = 8  # Size of the chessboard
+
+# Function to print the chessboard
+def print_board(board):
+    for i in range(N):
+        for j in range(N):
+            print(board[i][j], end=" ")
+        print()
+    print()
+
+# Check if a queen can be safely placed at board[row][col]
+def is_safe(board, row, col):
+    # Check this row on the left
+    for i in range(col):
+        if board[row][i] == 1:
+            return False
+
+    # Check upper diagonal on left side
+    i, j = row, col
+    while i >= 0 and j >= 0:
+        if board[i][j] == 1:
+            return False
+        i -= 1
+        j -= 1
+
+    # Check lower diagonal on left side
+    i, j = row, col
+    while i < N and j >= 0:
+        if board[i][j] == 1:
+            return False
+        i += 1
+        j -= 1
+
+    return True
+
+
+# Recursive function to solve N-Queen problem
+def solve_nq(board, col):
+    # Base case: all queens placed
+    if col >= N:
+        return True
+
+    # Try placing queen in each row for this column
+    for i in range(N):
+        if is_safe(board, i, col):
+            board[i][col] = 1  # Place queen
+
+            # Recur to place the rest of the queens
+            if solve_nq(board, col + 1):
+                return True
+
+            # Backtrack (remove queen)
+            board[i][col] = 0
+
+    return False
+
+
+# Main function
+def main():
+    board = [[0 for _ in range(N)] for _ in range(N)]
+
+    # Place first queen manually (e.g., at position 0,0)
+    board[0][0] = 1
+
+    # Start placing from column 1 since column 0 already has a queen
+    if solve_nq(board, 1):
+        print("Solution found:\n")
+        print_board(board)
+    else:
+        print("No solution exists.")
+
+
+if __name__ == "__main__":
+    main()

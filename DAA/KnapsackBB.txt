@@ -1,0 +1,83 @@
+class Item:
+    def __init__(self, weight, value):
+        self.wt = weight
+        self.val = value
+        self.ratio = value / weight
+
+
+class Node:
+    def __init__(self, lvl, profit, weight):
+        self.lvl = lvl
+        self.profit = profit
+        self.weight = weight
+        self.bound = 0.0
+
+
+# Function to calculate upper bound
+def bound(u, n, W, items):
+    if u.weight >= W:
+        return 0
+    profit_bound = u.profit
+    j = u.lvl + 1
+    total_weight = u.weight
+
+    # Take items while there’s capacity
+    while j < n and total_weight + items[j].wt <= W:
+        total_weight += items[j].wt
+        profit_bound += items[j].val
+        j += 1
+
+    # Take fractional part if possible
+    if j < n:
+        profit_bound += (W - total_weight) * items[j].ratio
+
+    return profit_bound
+
+
+# Main Knapsack (Branch and Bound)
+def knapsack(W, items, n):
+    # Sort items by decreasing value/weight ratio
+    items.sort(key=lambda x: x.ratio, reverse=True)
+
+    queue = []
+    v = Node(-1, 0, 0)
+    queue.append(v)
+    max_profit = 0
+
+    while queue:
+        v = queue.pop(0)
+        if v.lvl == n - 1:
+            continue
+
+        # Node u when including next item
+        u = Node(v.lvl + 1, v.profit + items[v.lvl + 1].val, v.weight + items[v.lvl + 1].wt)
+        if u.weight <= W and u.profit > max_profit:
+            max_profit = u.profit
+
+        u.bound = bound(u, n, W, items)
+        if u.bound > max_profit:
+            queue.append(u)
+
+        # Node u when excluding next item
+        u = Node(v.lvl + 1, v.profit, v.weight)
+        u.bound = bound(u, n, W, items)
+        if u.bound > max_profit:
+            queue.append(u)
+
+    return max_profit
+
+
+# Driver code
+if __name__ == "__main__":
+    n = int(input("Enter number of items: "))
+    items = []
+
+    for i in range(n):
+        w = int(input(f"Enter weight of item {i + 1}: "))
+        v = int(input(f"Enter value of item {i + 1}: "))
+        items.append(Item(w, v))
+
+    W = int(input("Enter knapsack capacity: "))
+
+    max_value = knapsack(W, items, n)
+    print(f"\nMaximum value in Knapsack = {max_value}")

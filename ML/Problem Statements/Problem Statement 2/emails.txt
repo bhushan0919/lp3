@@ -1,0 +1,45 @@
+# Step 1: Import libraries
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+# Step 2: Load dataset
+df = pd.read_csv("/content/emails.csv")  # adjust path if needed
+print(df.head())
+
+# Step 3: Preprocess data
+X = df['Text']           # assuming column name is 'Text' (change if different)
+y = df['Prediction']
+
+# Step 4: Split data
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+# Step 5: Text vectorization (TF-IDF)
+vectorizer = TfidfVectorizer(stop_words='english', max_features=3000)
+X_train_vec = vectorizer.fit_transform(X_train)
+X_test_vec = vectorizer.transform(X_test)
+
+# Step 6: KNN model
+knn = KNeighborsClassifier(n_neighbors=5)
+knn.fit(X_train_vec, y_train)
+knn_pred = knn.predict(X_test_vec)
+
+# Step 7: SVM model
+svm = SVC(kernel='linear')
+svm.fit(X_train_vec, y_train)
+svm_pred = svm.predict(X_test_vec)
+
+# Step 8: Evaluation function
+def evaluate(y_true, y_pred, model_name):
+    print(f"\n📊 {model_name} Performance:")
+    print("Accuracy :", round(accuracy_score(y_true, y_pred), 3))
+    print("Precision:", round(precision_score(y_true, y_pred), 3))
+    print("Recall   :", round(recall_score(y_true, y_pred), 3))
+    print("F1 Score :", round(f1_score(y_true, y_pred), 3))
+
+# Step 9: Compare models
+evaluate(y_test, knn_pred, "KNN Classifier")
+evaluate(y_test, svm_pred, "SVM Classifier")
